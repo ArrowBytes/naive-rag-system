@@ -1,1 +1,14 @@
+# secrets
 .env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# generated vector store (rebuilt from datafolder/ on every run)
+chroma_persistent_storage/
+
+# OS
+.DS_Store
