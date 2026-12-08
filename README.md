@@ -1,71 +1,84 @@
-# 🎲 Game Theory RAG System
+# Game Theory RAG System
 
-A **Retrieval-Augmented Generation (RAG)** pipeline built from scratch in Python that answers game-theory questions using a curated knowledge base instead of relying on the model's memory alone.
+**Retrieval-augmented generation built from scratch: grounded answers to game-theory questions.**
 
-Documents are split into chunks, embedded with OpenAI, stored in **ChromaDB**, and the most relevant chunks are passed to the LLM as context, so answers are short, grounded and on-topic.
-
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-vector%20store-FF6446)
-![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?logo=openai&logoColor=white)
+![Python](https://img.shields.io/badge/Python_3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/ChromaDB-FF6446?style=flat-square)
+![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=flat-square&logo=openai&logoColor=white)
 
 ---
+
+## Overview
+
+A minimal **RAG** pipeline written without frameworks, so every step is visible. Documents are chunked, embedded with OpenAI, stored in **ChromaDB**, and the most relevant chunks are given to the LLM as context, which keeps answers short, accurate and on-topic.
+
+## Features
+
+- **Ingestion:** loads every `.txt` file in `datafolder/`.
+- **Chunking:** 1,000-character windows with 20-character overlap.
+- **Vector store:** `text-embedding-3-small` embeddings in a persistent ChromaDB collection, rebuilt on start-up to stay in sync with the data.
+- **Retrieval:** top-2 most similar chunks per question.
+- **Generation:** a "Game Theory expert" system prompt; answers capped at three sentences.
+- **Interactive CLI:** ask questions in a loop; type `exit` to quit.
 
 ## How it works
 
 ```
-datafolder/*.txt ──► chunk (1,000 chars, 20 overlap) ──► embed (text-embedding-3-small) ──► ChromaDB
-                                                                                              │
-user question ──► embed ──► top-2 most similar chunks ◄───────────────────────────────────────┘
-                                   │
-                                   ▼
-             prompt = "You are a Game Theory expert" + retrieved context + question
-                                   │
-                                   ▼
-                           LLM answer (≤ 3 sentences)
+datafolder/*.txt ─► chunk ─► embed ─► ChromaDB
+                                         │
+question ─► embed ─► top-2 chunks ◄──────┘
+                          │
+                          ▼
+     system prompt + retrieved context + question ─► LLM ─► answer
 ```
-
-1. **Ingest:** every `.txt` file in `datafolder/` is loaded.
-2. **Chunk:** documents are split into overlapping 1,000-character chunks so context isn't lost at the boundaries.
-3. **Embed & store:** each chunk is embedded with `text-embedding-3-small` and upserted into a persistent ChromaDB collection. The collection is rebuilt on start-up so it always matches the data folder.
-4. **Retrieve:** the question is embedded and the two closest chunks are returned.
-5. **Generate:** the chunks are injected into a system prompt and the chat model writes a concise, expert-style answer.
 
 ## Knowledge base
 
-15 documents covering the core of game theory:
+15 documents: Prisoner's Dilemma, zero-sum games, coordination games, Bayesian games, extensive-form games, evolutionary game theory, mechanism design, auction theory, Shapley value, stable matching, computational game theory, and the history and applications of game theory.
 
-Prisoner's Dilemma · Zero-sum games · Coordination games · Bayesian games · Extensive-form games · Evolutionary game theory · Mechanism design · Auction theory · Shapley value · Stable matching · Computational game theory · History and applications of game theory
-
-To use the pipeline for another domain, replace the files in `datafolder/` and adjust the system prompt in `app.py`.
-
-## Getting started
-
-```bash
-git clone https://github.com/ArrowBytes/NaiveRAGSystem.git
-cd NaiveRAGSystem
-
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-cp .env.example .env               # then add your OpenAI API key
-python app.py
-```
-
-The script indexes the documents, then opens an interactive prompt. Type a question such as *"What is a Nash equilibrium in the Prisoner's Dilemma?"*, or `exit` to quit.
+Swap the files in `datafolder/` and the system prompt in `app.py` to use the pipeline for any other domain.
 
 ## Tech stack
 
-- **Python 3.10+**
-- **ChromaDB**: persistent vector database for semantic retrieval
-- **OpenAI API**: `text-embedding-3-small` for embeddings, a GPT chat model for answers
-- **python-dotenv**: loads the API key from `.env`
+| Layer | Technology |
+|---|---|
+| Language | Python 3.10+ |
+| Vector store | ChromaDB |
+| Embeddings & LLM | OpenAI API |
+| Config | python-dotenv |
 
-## Why "naive"?
+## Getting started
 
-This is a deliberately minimal RAG implementation, written without frameworks such as LangChain so that every step is visible. Natural next steps:
+### Prerequisites
 
-- Sentence- or token-aware chunking instead of fixed character windows
-- Skip re-embedding unchanged documents on start-up
-- Re-ranking retrieved chunks and returning source citations
-- Evaluating answer quality on a set of test questions
+- Python 3.10+
+- An [OpenAI API key](https://platform.openai.com/api-keys)
+
+### Installation
+
+```bash
+git clone https://github.com/ArrowBytes/naive-rag-system.git
+cd naive-rag-system
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                # add your OpenAI key
+python app.py
+```
+
+## Project structure
+
+```
+app.py          ingestion, chunking, embedding, retrieval and the CLI loop
+datafolder/     knowledge base (.txt)
+```
+
+## Roadmap
+
+- Sentence- or token-aware chunking
+- Skip re-embedding unchanged documents
+- Re-ranking and source citations in answers
+- An evaluation set to measure answer quality
+
+---
+
+<sub>Built by <a href="https://github.com/ArrowBytes">Pramath Ram</a> · <a href="https://linkedin.com/in/pramathram">LinkedIn</a> · <a href="mailto:rampramath@gmail.com">Email</a></sub>
